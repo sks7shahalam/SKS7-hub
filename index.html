@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>SKS7 Digital Hub</title>
 <meta name="theme-color" content="#262b63">
 <link rel="manifest" href="manifest.json">
@@ -91,7 +91,7 @@ footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
 
 <style>
 /* Paparan portal skrin penuh */
-.view{position:fixed;inset:0;z-index:50;background:#fff;visibility:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s}
+.view{position:fixed;inset:0;overflow:hidden;touch-action:pan-x pan-y;z-index:50;background:#fff;visibility:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s}
 .view.on{visibility:visible;transform:none;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
 .view iframe.show{display:block}
@@ -193,7 +193,7 @@ function openApp(i){
       f.allow='clipboard-read; clipboard-write; camera; fullscreen';
       f.referrerPolicy='no-referrer-when-downgrade';
       f.addEventListener('load',()=>{
-        f.dataset.ready='1'; clearTimeout(slowTimer);
+        f.dataset.ready='1'; clearTimeout(slowTimer); window.scrollTo(0,0);
         setTimeout(()=>splash.classList.add('hide'),350);
       });
       f.src=a.url;
