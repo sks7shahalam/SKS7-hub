@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SKS7 Digital Hub</title>
+<meta name="theme-color" content="#262b63">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SKS7 Hub">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kemas, mesra, rasmi sekolah
+   IDEA: pintu masuk sekolah — satu app, semua portal terbuka di dalamnya
+   PICTURE: gambar bangunan sekolah dengan lencana; skrin pembuka berlencana
+   COLOUR and TYPE: biru tua lencana, biru langit, kuning matahari; Plus Jakarta Sans
+   LAYOUT: banner, carian, grid kad; portal terbuka skrin penuh */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#0f1226);--card:light-dark(#fff,#1a1f3d);--ink:light-dark(#1b1f3f,#eceefa);--mut:light-dark(#5c6285,#a3a8c8);--navy:#262b63;--sky:#8fd0e8;--sun:#ffe100;--line:light-dark(#dde2ee,#2b3160)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="home">
+
+<style>
+.hero{position:relative;border-radius:20px;overflow:hidden;min-height:clamp(190px,30vw,280px);display:flex;align-items:flex-end;background:var(--navy) url("banner.jpg") center 40%/cover;box-shadow:0 10px 30px rgba(20,24,70,.25)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,26,72,.92) 0%,rgba(22,26,72,.7) 45%,rgba(22,26,72,.1) 100%)}
+.hero .in{position:relative;display:flex;gap:18px;align-items:center;padding:clamp(18px,3.5vw,36px)}
+.hero img{width:clamp(64px,10vw,96px);height:auto;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.hero h1{margin:0;color:#fff;font-size:clamp(26px,4.6vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+.hero h1 span{color:var(--sun)}
+.hero p{margin:8px 0 0;color:#dfe6ff;font-size:clamp(14px,1.8vw,17px);font-weight:600}
+.hero .who{display:inline-block;margin-top:10px;background:var(--sky);color:var(--navy);font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px}
+</style>
+<header class="hero">
+  <div class="in">
+    <img src="logo.png" alt="Lencana SK Seksyen 7">
+    <div>
+      <h1>SK SEKSYEN 7<br><span>DIGITAL HUB</span></h1>
+      <p>Ilmu Teras Kecemerlangan · Semua sistem sekolah di satu tempat</p>
+      <span class="who">Untuk Guru</span>
+    </div>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:22px 0 6px}
+.hello{font-weight:700;font-size:17px}.hello small{display:block;color:var(--mut);font-weight:500;font-size:14px}
+.search{position:relative;flex:1 1 260px;max-width:380px}
+.search input{width:100%;font:inherit;font-size:16px;padding:12px 14px 12px 42px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+.search input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(143,208,232,.6)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut)}
+</style>
+<div class="bar">
+  <div class="hello"><span id="salam">Selamat datang, cikgu</span><small id="today"></small></div>
+  <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cari sistem…" aria-label="Cari sistem"></label>
+</div>
+
+<style>
+.grp h2{font-size:15px;color:var(--mut);font-weight:700;margin:24px 2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.card{display:flex;gap:14px;align-items:center;width:100%;padding:16px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:88px;transition:transform .15s,box-shadow .15s,border-color .15s}
+button.card:hover,button.card:focus-visible{transform:translateY(-3px);border-color:var(--sky);box-shadow:0 10px 22px rgba(38,43,99,.15);outline:none}
+button.card:active{transform:scale(.98)}
+.ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--c,#262b63);color:#fff}
+.ic svg{width:26px;height:26px}
+.card b{display:block;font-size:16px;line-height:1.25}
+.card .d{display:block;color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:3px}
+.card.soon{opacity:.6;border-style:dashed;cursor:default}
+.card.soon .ic{background:var(--line);color:var(--mut)}
+.tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;background:var(--line);color:var(--mut);padding:2px 9px;border-radius:99px}
+.go{margin-left:auto;flex:none;color:var(--mut)}.go svg{width:18px;height:18px}
+.empty{display:none;text-align:center;color:var(--mut);padding:30px 0}
+footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
+</style>
+<main id="list"></main>
+<p class="empty" id="empty">Tiada sistem sepadan dengan carian.</p>
+<footer>SK Seksyen 7 Shah Alam · Digital Hub · <span id="yr"></span></footer>
+</div>
+
+<style>
+/* Paparan portal skrin penuh */
+.view{position:fixed;inset:0;z-index:50;background:#fff;visibility:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s}
+.view.on{visibility:visible;transform:none;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+.view iframe.show{display:block}
+/* Skrin pembuka */
+.splash{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#3a4194 0%,#262b63 55%,#161a48 100%);transition:opacity .45s}
+.splash.hide{opacity:0;pointer-events:none}
+.badge{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.badge img{width:92px;height:auto;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both,float 2.4s ease-in-out .6s infinite}
+.badge::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid rgba(143,208,232,.25);border-top-color:var(--sun);animation:spin 1s linear infinite}
+.splash h3{margin:6px 0 0;font-size:22px;line-height:1.2;font-weight:800;text-wrap:balance}
+.splash p{margin:0;color:#c9d3ff;font-size:15px}
+.dots span{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:var(--sky);animation:dot 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+.slow{display:none;margin-top:10px;font-size:14px;color:#c9d3ff}
+.slow a{color:var(--sun);font-weight:700}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.15)}}
+/* Butang kembali ke hub */
+.homebtn{position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(38,43,99,.82);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.75;transition:opacity .2s,transform .2s}
+.homebtn:hover,.homebtn:focus-visible{opacity:1;outline:none;transform:scale(1.06)}
+.homebtn svg{width:24px;height:24px}
+</style>
+<div class="view" id="view" aria-hidden="true">
+  <div class="splash" id="splash">
+    <div class="badge"><img src="logo.png" alt=""></div>
+    <h3 id="spName">Portal</h3>
+    <p>Sedang membuka</p>
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="slow" id="slow">Lambat sikit… Semak internet, atau <a id="slowLink" href="#" target="_blank" rel="noopener">buka di browser</a>.</div>
+  </div>
+  <button class="homebtn" id="homeBtn" aria-label="Kembali ke Hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+</div>
+
+<script>
+{
+// ===== SENARAI SISTEM — tambah / ubah di sini sahaja =====
+// soon:true = tunjuk sebagai "Akan datang" (tiada link lagi)
+const APPS=[
+ {grp:"Portal Utama",name:"Portal Unit Kokurikulum",desc:"Data murid, unit, kehadiran, minit mesyuarat, PAJSK & wakil",icon:"trophy",c:"#d9822b",
+  url:"https://script.google.com/macros/s/AKfycbyo0emfw03MXPZph3pGzgKX2hxCz4_6OtzV4Q22YWuGmpggXrxHPv_AzSFXM50Wjd-GDw/exec"},
+ {grp:"Portal Utama",name:"Portal Pengurusan Sekolah",desc:"Takwim, Kurikulum, HEM & Kokurikulum: dokumen, carta organisasi, AJK",icon:"school",c:"#262b63",
+  url:"https://script.google.com/macros/s/AKfycbwKydEdl3iEgvpkSk6DS5z1kEnWslpM5CsaMLh1qWe9kbRzqMaeGCDtxNbkSBOsPVDC/exec"},
+ {grp:"Laporan & Dokumen",name:"Laporan Program (OPR)",desc:"Laporan program satu muka surat",icon:"report",c:"#2f8f6b",soon:true},
+ {grp:"Laporan & Dokumen",name:"Kertas Kerja",desc:"Sediakan & simpan kertas kerja program",icon:"doc",c:"#3a78c2",soon:true}
+];
+
+const ICONS={
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+ school:'<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5M12 5V2l3 1.5-3 1.5"/>',
+ report:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/>',
+ doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const arrow=svg('<path d="m9 6 6 6-6 6"/>');
+
+const $=id=>document.getElementById(id);
+const list=$('list'),q=$('q'),empty=$('empty');
+
+function card(a){
+  const i=APPS.indexOf(a);
+  const inner=`<div class="ic" style="--c:${esc(a.c||'#262b63')}">${svg(ICONS[a.icon]||ICONS.link)}</div>
+   <div><b>${esc(a.name)}</b><span class="d">${esc(a.desc||'')}</span>${a.soon?'<span class="tag">Akan datang</span>':''}</div>`;
+  return a.soon||!a.url
+   ?`<div class="card soon">${inner}</div>`
+   :`<button class="card" data-i="${i}">${inner}<span class="go">${arrow}</span></button>`;
+}
+function render(){
+  const t=q.value.trim().toLowerCase();
+  const hit=APPS.filter(a=>!t||(a.name+' '+(a.desc||'')+' '+a.grp).toLowerCase().includes(t));
+  const grps=[...new Set(hit.map(a=>a.grp))];
+  list.innerHTML=grps.map(g=>`<section class="grp"><h2>${esc(g)}</h2><div class="grid">${hit.filter(a=>a.grp===g).map(card).join('')}</div></section>`).join('');
+  empty.style.display=hit.length?'none':'block';
+}
+q.addEventListener('input',render);
+render();
+
+// ===== Buka portal skrin penuh dalam app =====
+const view=$('view'),splash=$('splash'),slow=$('slow');
+const frames={};      // portal yang dah dibuka disimpan, buka semula terus laju
+let slowTimer=null,isOpen=false;
+
+function openApp(i){
+  const a=APPS[i]; if(!a||!a.url) return;
+  $('spName').textContent=a.name;
+  $('slowLink').href=a.url;
+  slow.style.display='none';
+  Object.values(frames).forEach(f=>f.classList.remove('show'));
+  let f=frames[i];
+  if(f&&f.dataset.ready){ splash.classList.add('hide'); }
+  else{
+    splash.classList.remove('hide');
+    if(!f){
+      f=document.createElement('iframe');
+      f.title=a.name;
+      f.allow='clipboard-write; fullscreen';
+      f.addEventListener('load',()=>{
+        f.dataset.ready='1'; clearTimeout(slowTimer);
+        setTimeout(()=>splash.classList.add('hide'),350);
+      });
+      f.src=a.url;
+      view.insertBefore(f,splash);
+      frames[i]=f;
+    }
+    clearTimeout(slowTimer);
+    slowTimer=setTimeout(()=>{slow.style.display='block'},15000);
+  }
+  f.classList.add('show');
+  view.classList.add('on'); view.setAttribute('aria-hidden','false');
+  document.body.classList.add('lock');
+  if(!isOpen){ isOpen=true; try{history.pushState({portal:i},'')}catch(e){} }
+}
+function closeApp(){
+  isOpen=false; clearTimeout(slowTimer);
+  view.classList.remove('on'); view.setAttribute('aria-hidden','true');
+  document.body.classList.remove('lock');
+}
+list.addEventListener('click',e=>{const b=e.target.closest('button.card'); if(b) openApp(+b.dataset.i);});
+$('homeBtn').addEventListener('click',()=>{ if(history.state&&history.state.portal!=null){history.back()} else closeApp(); });
+addEventListener('popstate',()=>{ if(isOpen) closeApp(); });   // butang back Android
+
+// ===== Salam & tarikh =====
+const d=new Date(),h=d.getHours();
+$('salam').textContent=(h<12?'Selamat pagi':h<14?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam')+', cikgu';
+$('today').textContent=d.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('yr').textContent=d.getFullYear();
+
+// ===== Jadikan app (PWA) =====
+if('serviceWorker' in navigator && location.protocol==='https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
