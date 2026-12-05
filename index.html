@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#262b63">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -133,9 +133,9 @@ footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
 // soon:true = tunjuk sebagai "Akan datang" (tiada link lagi)
 const APPS=[
  {grp:"Portal Utama",name:"Portal Unit Kokurikulum",desc:"Data murid, unit, kehadiran, minit mesyuarat, PAJSK & wakil",icon:"trophy",c:"#d9822b",
-  url:"https://sks7shahalam.github.io/portal-koko/"},
+  url:"https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbyo0emfw03MXPZph3pGzgKX2hxCz4_6OtzV4Q22YWuGmpggXrxHPv_AzSFXM50Wjd-GDw/exec?app=1"},
  {grp:"Portal Utama",name:"Portal Pengurusan Sekolah",desc:"Takwim, Kurikulum, HEM & Kokurikulum: dokumen, carta organisasi, AJK",icon:"school",c:"#262b63",
-  url:"https://sks7shahalam.github.io/Portal_Pengurusan-Sekolah-SKS7/"},
+  url:"https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbwKydEdl3iEgvpkSk6DS5z1kEnWslpM5CsaMLh1qWe9kbRzqMaeGCDtxNbkSBOsPVDC/exec?app=1"},
  {grp:"Laporan & Dokumen",name:"Laporan Program (OPR)",desc:"Laporan program satu muka surat",icon:"report",c:"#2f8f6b",soon:true},
  {grp:"Laporan & Dokumen",name:"Kertas Kerja",desc:"Sediakan & simpan kertas kerja program",icon:"doc",c:"#3a78c2",soon:true}
 ];
@@ -190,7 +190,8 @@ function openApp(i){
     if(!f){
       f=document.createElement('iframe');
       f.title=a.name;
-      f.allow='clipboard-write; fullscreen';
+      f.allow='clipboard-read; clipboard-write; camera; fullscreen';
+      f.referrerPolicy='no-referrer-when-downgrade';
       f.addEventListener('load',()=>{
         f.dataset.ready='1'; clearTimeout(slowTimer);
         setTimeout(()=>splash.classList.add('hide'),350);
