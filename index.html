@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="SKS7 Hub">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -25,7 +25,8 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
-body.lock{overflow:hidden}
+body.lock{overflow:hidden;height:100%}
+body.lock #home{display:none}
 .wrap{max-width:1100px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(4vw,14px,env(safe-area-inset-left))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -91,12 +92,14 @@ footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
 
 <style>
 /* Paparan portal skrin penuh */
-.view{position:fixed;inset:0;overflow:hidden;touch-action:pan-x pan-y;z-index:50;background:#fff;visibility:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s}
-.view.on{visibility:visible;transform:none;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
-.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#fff}
+.view{display:none;z-index:50;background:#fff}
+.view.on{display:block;animation:masuk .35s ease both}
+@keyframes masuk{from{opacity:0}to{opacity:1}}
+/* iframe ikut cara sama seperti app portal: fixed, penuh skrin */
+.view iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;background:#fff}
 .view iframe.show{display:block}
 /* Skrin pembuka */
-.splash{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#3a4194 0%,#262b63 55%,#161a48 100%);transition:opacity .45s}
+.splash{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 38%,#3a4194 0%,#262b63 55%,#161a48 100%);transition:opacity .45s}
 .splash.hide{opacity:0;pointer-events:none}
 .badge{position:relative;width:132px;height:132px;display:grid;place-items:center}
 .badge img{width:92px;height:auto;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both,float 2.4s ease-in-out .6s infinite}
@@ -112,7 +115,7 @@ footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
 @keyframes float{50%{transform:translateY(-6px)}}
 @keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.15)}}
 /* Butang kembali ke hub */
-.homebtn{position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(38,43,99,.82);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.75;transition:opacity .2s,transform .2s}
+.homebtn{position:fixed;z-index:70;left:max(14px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(38,43,99,.82);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.75;transition:opacity .2s,transform .2s}
 .homebtn:hover,.homebtn:focus-visible{opacity:1;outline:none;transform:scale(1.06)}
 .homebtn svg{width:24px;height:24px}
 </style>
@@ -175,10 +178,14 @@ render();
 // ===== Buka portal skrin penuh dalam app =====
 const view=$('view'),splash=$('splash'),slow=$('slow');
 const frames={};      // portal yang dah dibuka disimpan, buka semula terus laju
-let slowTimer=null,isOpen=false;
+let slowTimer=null,isOpen=false,homeY=0;
 
 function openApp(i){
   const a=APPS[i]; if(!a||!a.url) return;
+  if(!isOpen){ homeY=window.scrollY; }
+  document.body.classList.add('lock');
+  window.scrollTo(0,0);
+  view.classList.add('on'); view.setAttribute('aria-hidden','false');
   $('spName').textContent=a.name;
   $('slowLink').href=a.url;
   slow.style.display='none';
@@ -204,14 +211,13 @@ function openApp(i){
     slowTimer=setTimeout(()=>{slow.style.display='block'},15000);
   }
   f.classList.add('show');
-  view.classList.add('on'); view.setAttribute('aria-hidden','false');
-  document.body.classList.add('lock');
   if(!isOpen){ isOpen=true; try{history.pushState({portal:i},'')}catch(e){} }
 }
 function closeApp(){
   isOpen=false; clearTimeout(slowTimer);
   view.classList.remove('on'); view.setAttribute('aria-hidden','true');
   document.body.classList.remove('lock');
+  window.scrollTo(0,homeY);
 }
 list.addEventListener('click',e=>{const b=e.target.closest('button.card'); if(b) openApp(+b.dataset.i);});
 $('homeBtn').addEventListener('click',()=>{ if(history.state&&history.state.portal!=null){history.back()} else closeApp(); });
