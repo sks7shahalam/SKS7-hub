@@ -1,6 +1,6 @@
 // SKS7 Digital Hub - service worker
 // Tukar nombor versi setiap kali kemas kini fail supaya app ambil yang baru
-const CACHE = 'sks7-hub-v1';
+const CACHE = 'sks7-hub-v2';
 const FILES = ['./', './index.html', './manifest.json', './logo.png', './banner.jpg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
