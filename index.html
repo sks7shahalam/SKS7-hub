@@ -181,6 +181,40 @@ footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
   <button class="homebtn" id="homeBtn" aria-label="Kembali ke Hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
 </div>
 
+<style>
+/* Panduan pasang ke skrin utama (keluar bila dibuka dalam browser sahaja) */
+#pasang{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+#pasang.ada{display:block;animation:sheetNaik .5s cubic-bezier(.2,.8,.2,1) both}
+body.lock #pasang{display:none!important}
+@keyframes sheetNaik{from{transform:translateY(110%)}to{transform:none}}
+#pasang .kotak{max-width:520px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:22px;padding:18px 18px 16px;box-shadow:0 -6px 40px rgba(10,14,50,.35);border:1.5px solid var(--line)}
+#pasang .atas{display:flex;gap:14px;align-items:center}
+#pasang .atas img{width:58px;height:58px;border-radius:14px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+#pasang .atas b{display:block;font-size:17px;line-height:1.25}
+#pasang .atas span{display:block;color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:2px}
+#pasang .x{margin-left:auto;align-self:flex-start;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--mut);font-size:20px;line-height:1;cursor:pointer}
+#pasang ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+#pasang li{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4}
+#pasang li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+#pasang li svg{width:20px;height:20px;vertical-align:-4px;color:#1a73e8}
+#pasang .btn{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--sun);color:#1b1f3f;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+#pasang .btn.lain{background:transparent;color:var(--mut);font-weight:600;font-size:14px;margin-top:6px;min-height:40px}
+#pasang .anak{position:fixed;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);color:var(--sun);font-size:26px;animation:lompat 1.1s ease-in-out infinite;display:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+@keyframes lompat{50%{transform:translate(-50%,-8px)}}
+</style>
+<div id="pasang" role="dialog" aria-label="Pasang SKS7 Hub">
+  <div class="kotak">
+    <div class="atas">
+      <img src="icon-192.png" alt="">
+      <div><b>Pasang SKS7 Hub di telefon</b><span>Simpan di skrin utama, buka terus macam app, skrin penuh.</span></div>
+      <button class="x" id="pasangX" aria-label="Tutup">&times;</button>
+    </div>
+    <ol id="pasangLangkah"></ol>
+    <button class="btn" id="pasangBtn">Pasang sekarang</button>
+    <button class="btn lain" id="pasangNanti">Nanti dulu</button>
+  </div>
+</div>
+
 <script>
 {
 // ===== SENARAI SISTEM — tambah / ubah di sini sahaja =====
@@ -188,8 +222,10 @@ footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
 const APPS=[
  {grp:"Portal Utama",name:"Portal Pengurusan Sekolah",desc:"Takwim, Kurikulum, HEM & Kokurikulum: dokumen, carta organisasi, AJK",icon:"school",c:"#262b63",
   url:"https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbwKydEdl3iEgvpkSk6DS5z1kEnWslpM5CsaMLh1qWe9kbRzqMaeGCDtxNbkSBOsPVDC/exec?app=1"},
- {grp:"Portal Utama",name:"Portal Unit Kokurikulum",desc:"Data murid, unit, kehadiran, minit mesyuarat, PAJSK & wakil",icon:"trophy",c:"#d9822b",
+ {grp:"Unit Kokurikulum",name:"Portal Unit Kokurikulum",desc:"Data murid, unit, kehadiran, minit mesyuarat, PAJSK & wakil",icon:"trophy",c:"#d9822b",
   url:"https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbyo0emfw03MXPZph3pGzgKX2hxCz4_6OtzV4Q22YWuGmpggXrxHPv_AzSFXM50Wjd-GDw/exec?app=1"},
+ {grp:"Unit HEM",name:"Guru Bertugas Mingguan 2027",desc:"Semak guru bertugas minggu ini, sesi pagi & petang",icon:"calendar",c:"#7b4bc4",
+  url:"https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbz74taIAISW-Q5RxhD9hXmb5oaJV5-IIGOZJZ_IokiV7ZiMN7YFDDHvIKmecJIhVbvleA/exec"},
  {grp:"Laporan & Dokumen",name:"Laporan Program (OPR)",desc:"Laporan program satu muka surat",icon:"report",c:"#2f8f6b",
   url:"https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbwvkqehLrAQLbPWDnmoS3Q_rL-Kq1v5JyDxEUEaixT2kZ5lRxblhCtFajqYfCON_lEQ/exec"},
  {grp:"Laporan & Dokumen",name:"Kertas Kerja",desc:"Sediakan & simpan kertas kerja program",icon:"doc",c:"#3a78c2",soon:true}
@@ -200,6 +236,7 @@ const ICONS={
  school:'<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5M12 5V2l3 1.5-3 1.5"/>',
  report:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z"/><path d="M14 3v5h5M9 17v-3M12 17v-6M15 17v-2"/>',
  doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.2"/>',
  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
 };
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -303,6 +340,49 @@ function masukHub(){
 }
 if(dahLihat||kurangGerak){ intro.remove(); }
 else{ intro.addEventListener('click',masukHub); setTimeout(masukHub,2600); }
+
+
+// ===== Panduan pasang ke skrin utama =====
+const pasang=$('pasang'),langkah=$('pasangLangkah'),pBtn=$('pasangBtn');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ua=navigator.userAgent;
+const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const android=/android/i.test(ua);
+const ikonKongsi='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const ikonTambah='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+let tangguh=null;
+function tutupLama(){ try{ const t=+localStorage.getItem('pasangTutup')||0; return Date.now()-t<3*864e5; }catch(e){ return false; } }
+function tulisLangkah(arr){ langkah.innerHTML=arr.map((t,i)=>`<li><i>${i+1}</i><span>${t}</span></li>`).join(''); }
+function tunjukPasang(){ if(!standalone&&!tutupLama()) pasang.classList.add('ada'); }
+function tutupPasang(simpan){ pasang.classList.remove('ada'); if(simpan){ try{localStorage.setItem('pasangTutup',String(Date.now()))}catch(e){} } }
+
+if(!standalone){
+  if(ios){
+    tulisLangkah([
+      `Tekan butang <b>Kongsi</b> ${ikonKongsi} di bawah (atau atas) skrin Safari`,
+      `Leret ke bawah, pilih <b>Add to Home Screen</b> ${ikonTambah}`,
+      `Tekan <b>Add</b> di bucu kanan atas. Siap! 🎉`
+    ]);
+    pBtn.textContent='Faham, saya cuba';
+    pBtn.onclick=()=>tutupPasang(true);
+    setTimeout(tunjukPasang,3200);
+  }else{
+    tulisLangkah([
+      'Tekan <b>Pasang sekarang</b> di bawah',
+      'Kalau tiada, tekan menu <b>⋮</b> di bucu kanan atas Chrome',
+      'Pilih <b>Install app</b> atau <b>Add to Home screen</b>, kemudian <b>Install</b>'
+    ]);
+    pBtn.onclick=()=>{
+      if(tangguh){ tangguh.prompt(); tangguh.userChoice.then(()=>{tangguh=null;tutupPasang(false)}); }
+      else tutupPasang(true);
+    };
+    addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); tangguh=e; pBtn.textContent='Pasang sekarang'; tunjukPasang(); });
+    if(android) setTimeout(()=>{ if(!tangguh) pBtn.textContent='Faham'; tunjukPasang(); },3600);
+  }
+  $('pasangX').onclick=()=>tutupPasang(true);
+  $('pasangNanti').onclick=()=>tutupPasang(true);
+  addEventListener('appinstalled',()=>tutupPasang(true));
+}
 
 // ===== Jadikan app (PWA) =====
 if('serviceWorker' in navigator && location.protocol==='https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')){
