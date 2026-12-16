@@ -159,6 +159,32 @@ button.card:hover .ic,button.card:focus-visible .ic{animation:goyang .5s ease}
 .empty{display:none;text-align:center;color:var(--mut);padding:30px 0}
 footer{margin-top:36px;text-align:center;color:var(--mut);font-size:13px}
 </style>
+<style>
+/* ===== Susun atur padat: semua dalam satu skrin ===== */
+.wrap{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.hero{min-height:clamp(140px,26vw,240px);border-radius:18px}
+.hero .in{gap:14px;padding:clamp(14px,3vw,30px)}
+.hero img{width:clamp(54px,9vw,88px)}
+.hero h1{font-size:clamp(22px,4.4vw,42px)}
+.hero p{margin-top:5px;font-size:clamp(12.5px,1.7vw,16px)}
+.hero .who{margin-top:7px;font-size:12px;padding:3px 10px}
+.bar{margin:14px 2px 12px}
+.hello{font-size:16px}.hello small{font-size:13px}
+.search.sorok{display:none}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tiles .card{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:9px;padding:14px 10px 13px;min-height:0;height:100%}
+.tiles .ic{width:52px;height:52px;border-radius:15px}.tiles .ic svg{width:36px;height:36px}
+.tiles .card b{font-size:14.5px;line-height:1.25;text-wrap:balance}
+.tiles .card .d{display:none}
+.tiles .go{display:none}
+.tiles .unit{display:inline-block;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);padding:3px 9px;border-radius:99px;margin-bottom:5px}
+:root[data-theme=dark] .tiles .unit{color:color-mix(in srgb,var(--c) 55%,#fff)}
+.tiles .tag{margin-top:4px;font-size:11px;padding:2px 8px}
+.tiles .unit{margin-bottom:4px}
+footer{margin-top:18px}
+</style>
 <main id="list"></main>
 <p class="empty" id="empty">Tiada sistem sepadan dengan carian.</p>
 <footer>SK Seksyen 7 Shah Alam · Digital Hub · <span id="yr"></span></footer>
@@ -290,21 +316,21 @@ const $=id=>document.getElementById(id);
 const list=$('list'),q=$('q'),empty=$('empty');
 
 function card(a){
-  const i=APPS.indexOf(a);
-  const inner=`<div class="ic" style="--c:${esc(a.c||'#262b63')}">${ikon(a.icon)}</div>
-   <div><b>${esc(a.name)}</b><span class="d">${esc(a.desc||'')}</span>${a.soon?'<span class="tag">Akan datang</span>':''}</div>`;
+  const i=APPS.indexOf(a),c=esc(a.c||'#262b63');
+  const inner=`<div class="ic" style="--c:${c}">${ikon(a.icon)}</div>
+   <div><span class="unit" style="--c:${c}">${esc(a.grp)}</span><b>${esc(a.name)}</b><span class="d">${esc(a.desc||'')}</span>${a.soon?'<span class="tag">Akan datang</span>':''}</div>`;
   return a.soon||!a.url
-   ?`<div class="card soon" style="--n:${i}">${inner}</div>`
-   :`<button class="card" style="--n:${i}" data-i="${i}">${inner}<span class="go">${arrow}</span></button>`;
+   ?`<div class="card soon" style="--n:${i}" title="${esc(a.desc||'')}">${inner}</div>`
+   :`<button class="card" style="--n:${i}" data-i="${i}" title="${esc(a.desc||'')}">${inner}<span class="go">${arrow}</span></button>`;
 }
 function render(){
   const t=q.value.trim().toLowerCase();
   const hit=APPS.filter(a=>!t||(a.name+' '+(a.desc||'')+' '+a.grp).toLowerCase().includes(t));
-  const grps=[...new Set(hit.map(a=>a.grp))];
-  list.innerHTML=grps.map(g=>`<section class="grp"><h2>${esc(g)}</h2><div class="grid">${hit.filter(a=>a.grp===g).map(card).join('')}</div></section>`).join('');
+  list.innerHTML=`<div class="tiles">${hit.map(card).join('')}</div>`;
   empty.style.display=hit.length?'none':'block';
 }
 q.addEventListener('input',render);
+if(APPS.length<=8) q.closest('.search').classList.add('sorok');   // carian keluar sendiri bila sistem dah banyak
 render();
 
 // ===== Buka portal skrin penuh dalam app =====
